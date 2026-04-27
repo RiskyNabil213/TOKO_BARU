@@ -16,14 +16,24 @@ export default function UserDashboard() {
   const [loading, setLoading] = useState(true)
   const [checkoutLoading, setCheckoutLoading] = useState(false)
   const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const [userName, setUserName] = useState('Pengguna')
   const router = useRouter()
 
   useEffect(() => {
     const token = localStorage.getItem('token')
-    const role = localStorage.getItem('userRole')
-    if (!token || role !== 'user') { router.push('/login'); return }
+    if (!token) { router.push('/login'); return }
+
+    const role = localStorage.getItem('userRole') || ''
+    // Kalau admin nyasar ke sini, redirect ke dashboard admin
+    if (role.toLowerCase() === 'admin') {
+      router.replace('/dashboard/admin')
+      return
+    }
+
+    const user = JSON.parse(localStorage.getItem('user') || '{}')
+    setUserName(user?.name || user?.nama_user || 'Pengguna')
     fetchData()
-  }, [])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const fetchData = async () => {
     setLoading(true)
@@ -80,7 +90,6 @@ export default function UserDashboard() {
 
   const total = cart.reduce((s, i) => s + i.barang.harga * i.qty, 0)
   const cartCount = cart.reduce((s, i) => s + i.qty, 0)
-  const userName = JSON.parse(localStorage.getItem('user') || '{}')?.nama_user || 'Pengguna'
 
   if (loading) return (
     <div className="flex items-center justify-center min-h-screen">
@@ -126,7 +135,7 @@ export default function UserDashboard() {
                 return (
                   <div key={b.id} className="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-md transition">
                     {b.image ? (
-                      <img src={`https://learn.smktelkom-mlg.sch.id/toko/storage/${b.image}`} alt={b.nama_barang} className="w-full h-40 object-cover" />
+                      <img src={`https://learn.smktelkom-mlg.sch.id/toko/${b.image}`} alt={b.nama_barang} className="w-full h-40 object-cover" />
                     ) : (
                       <div className="w-full h-40 bg-gray-50 flex items-center justify-center">
                         <Package className="w-10 h-10 text-gray-300" />
@@ -260,3 +269,4 @@ export default function UserDashboard() {
     </div>
   )
 }
+

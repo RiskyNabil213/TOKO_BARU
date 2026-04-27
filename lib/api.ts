@@ -75,6 +75,7 @@ export const loginUser = async (credentials: LoginCredentials): Promise<ApiRespo
       localStorage.setItem('token', data.token)
       localStorage.setItem('userId', String(data.user?.id || ''))
       localStorage.setItem('user', JSON.stringify(data.user || {}))
+      localStorage.setItem('userRole', (data.user?.role || 'user').toLowerCase())
     }
     
     return data
@@ -95,25 +96,17 @@ export const registerUser = async (userData: UserData): Promise<ApiResponse> => 
   try {
     const response = await fetch(`${AUTH_URL}/register`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        nama_user: userData.name,
+        name: userData.name,
         email: userData.email,
         password: userData.password,
-        phone: userData.phone,
-        address: userData.address,
         role: userData.role || 'user'
       })
     })
-    
     return await response.json()
   } catch (error) {
-    return {
-      status: false,
-      message: 'Network error'
-    }
+    return { status: false, message: 'Network error' }
   }
 }
 
@@ -223,7 +216,9 @@ export const getUsers = async (): Promise<ApiResponse> => {
     const response = await fetch(`${BASE_URL}/admin/getuser`, {
       headers: { 'Authorization': `Bearer ${token}` }
     })
-    return await response.json()
+    const data = await response.json()
+    // API returns { user: [...] } without status field
+    return { status: true, ...data }
   } catch (error) {
     return { status: false, message: 'Network error' }
   }

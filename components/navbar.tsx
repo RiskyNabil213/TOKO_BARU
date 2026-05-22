@@ -32,11 +32,12 @@ export default function Navbar() {
   const isLogin = pathname === '/login'
   const isRegister = pathname === '/register'
 
-  // Hide navbar on auth pages
-  if (isLogin || isRegister) return null
+  // Hide navbar on auth pages and dashboard (dashboard has its own sidebar)
+  if (isLogin || isRegister || isDashboard) return null
 
   return (
-    <nav className="bg-white border-b border-slate-200 fixed w-full top-0 z-50">
+    <>
+      <nav className="bg-white border-b border-slate-200 fixed w-full top-0 z-50">
       <div className="max-w-6xl mx-auto px-4">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
@@ -113,5 +114,7 @@ export default function Navbar() {
         )}
       </div>
     </nav>
+    <div className="h-16" />
+    </>
   )
 }
